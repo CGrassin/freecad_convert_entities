@@ -1,0 +1,51 @@
+import FreeCAD as App
+import FreeCADGui as Gui
+
+doc = App.ActiveDocument
+if not doc:
+    raise RuntimeError("No active document")
+
+edit_obj = Gui.ActiveDocument.getInEdit()
+if not edit_obj:
+    raise RuntimeError("Nothing in edit mode")
+
+# Unwrap ViewProvider if needed
+if hasattr(edit_obj, "Object"):
+    sketch = edit_obj.Object
+else:
+    sketch = edit_obj
+
+if sketch.TypeId != "Sketcher::SketchObject":
+    raise RuntimeError("Object in edit mode is not a sketch")
+
+# ---- Attachment handling (FreeCAD 1.0.x) ----
+att = sketch.AttachmentSupport
+if not att:
+    raise RuntimeError("Sketch is not attached to anything")
+
+obj, sublist = att[0]
+subname = sublist[0]
+
+if not subname.startswith("Face"):
+    raise RuntimeError("Sketch is not attached to a face")
+
+face = obj.Shape.getElement(subname)
+if not face:
+    raise RuntimeError("Failed to retrieve support face")
+
+doc.openTransaction("Import face edges")
+
+added = 0
+shape = obj.Shape
+
+for i, edge in enumerate(shape.Edges, start=1):
+    # check if this edge belongs to the face
+    if any(edge.isSame(fedge) for fedge in face.Edges):
+        try:
+            sketch.addExternal(obj.Name, f"Edge{i}")
+            added += 1
+        except Exception:
+            pass
+
+doc.commitTransaction()
+doc.recompute()
