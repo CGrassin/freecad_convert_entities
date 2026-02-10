@@ -6,7 +6,7 @@ This macro mimics the SOLIDWORKS behavior by automatically importing all edges f
 
 ## Installation
 
-1. Copy ConvertEntities.FCMacro to your FreeCAD macros folder:
+1. Copy Sketch_ConvertEntities.FCMacro to your FreeCAD macros folder:
     * Windows: `C:\Users\<YourUsername>\AppData\Roaming\FreeCAD\Macro\`
     * Flatpack: `~/.var/app/org.freecad.FreeCAD/data/FreeCAD/Macro/`
     * Linux Non-Flatpak: `~/.FreeCAD/Macro/`
